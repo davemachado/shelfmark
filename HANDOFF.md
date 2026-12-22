@@ -12,7 +12,8 @@ here for this fork; nothing is sent upstream.
 - It covers Hardcover's four reading statuses only. Custom lists made on Hardcover cannot be synced.
 - Checked: `scripts/local-checks.sh`, and load, save and reload in a real browser against a locally
   built `shelfmark-lite` image. Not checked: a sync against a real Hardcover account.
-- No image has been published and Dave's server has not been changed.
+- Published 2026-12-22: `ghcr.io/davemachado/shelfmark:latest`, the full image, amd64 only, built from
+  `3204452` (digest `sha256:c0ab9866...`). The package is private. Dave's server has not been changed.
 
 ## Rules
 
@@ -33,8 +34,11 @@ here for this fork; nothing is sent upstream.
 - After changing a setting, regenerate that file with `scripts/generate_env_docs.py`.
 - Build an image: `docker build --target shelfmark -t shelfmark:fork-dev .` (`shelfmark-lite` is the
   smaller one without the built-in browser).
+- Publish (only when Dave asks): build the full target with `--platform linux/amd64` and build args
+  `BUILD_VERSION=<date>-<sha>` and `RELEASE_VERSION=fork-<sha>`, tag it as above, try it in a container,
+  then `docker push`. Log in with `gh auth token | docker login ghcr.io -u davemachado --password-stdin`.
 - To take upstream changes: `git fetch upstream && git merge upstream/main`.
 
 ## Next
 
-Nothing in progress. Open with Dave: how the fork's image gets to the server.
+Nothing in progress. Dave still has to point the server's Shelfmark container at the image.
