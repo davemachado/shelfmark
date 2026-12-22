@@ -10,10 +10,8 @@ name: E2E Platform
 # required status check in branch protection to block merges on any e2e failure
 # (see tests/e2e/platform/README.md "Gating PRs").
 
+# Fork: every workflow runs only when started by hand from the Actions tab.
 on:
-  pull_request:
-  schedule:
-    - cron: "0 4 * * *"   # nightly full matrix
   workflow_dispatch:
 
 concurrency:

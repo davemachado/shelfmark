@@ -1,10 +1,6 @@
 name: Create and publish Docker images
+# Fork: every workflow runs only when started by hand from the Actions tab.
 on:
-  push:
-    tags:
-      - 'v*'
-  # Also dispatched on main by dev-image-debounce.yml, once main has been
-  # quiet for an hour, to publish the dev image.
   workflow_dispatch:
 permissions: read-all
 

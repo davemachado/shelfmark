@@ -1,8 +1,8 @@
 name: CI
 
+# Fork: every workflow runs only when started by hand from the Actions tab.
 on:
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
