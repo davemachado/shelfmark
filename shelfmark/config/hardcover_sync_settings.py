@@ -8,11 +8,13 @@ from shelfmark.core.settings_registry import (
     ActionButton,
     CheckboxField,
     HeadingField,
+    MultiSelectField,
     NumberField,
     OrderableListField,
     PasswordField,
     SelectField,
     SettingsField,
+    register_on_save,
     register_settings,
 )
 
@@ -93,6 +95,25 @@ def _sync_now(current_values: dict[str, Any] | None = None) -> dict[str, Any]:
     )
 
 
+def _on_save_hardcover_sync(values: dict[str, Any]) -> dict[str, Any]:
+    """Refuse an empty shelf selection.
+
+    The sync reads an empty list as "Want to Read", so saving one would show no shelf
+    chosen while still syncing that one.
+    """
+    if "HARDCOVER_SYNC_STATUSES" in values and not values["HARDCOVER_SYNC_STATUSES"]:
+        return {
+            "error": True,
+            "message": "Choose at least one shelf to sync. To stop syncing, turn off "
+            '"Enable scheduled sync" instead.',
+            "values": values,
+        }
+    return {"error": False, "values": values}
+
+
+register_on_save("hardcover_sync", _on_save_hardcover_sync)
+
+
 @register_settings("hardcover_sync", "Hardcover Sync", icon="book", order=8)
 def hardcover_sync_settings() -> list[SettingsField]:
     """Configure Hardcover wishlist sync and automatic downloads."""
@@ -123,12 +144,14 @@ def hardcover_sync_settings() -> list[SettingsField]:
             placeholder="Reuses metadata provider token if blank",
             user_overridable=True,
         ),
-        SelectField(
+        MultiSelectField(
             key="HARDCOVER_SYNC_STATUSES",
             label="Shelves to sync",
-            description="Which Hardcover reading shelf to pull from.",
+            description="Which Hardcover reading shelves to pull from. Choose one or more.",
             options=_status_options,
-            default="1",
+            default=["1"],
+            variant="dropdown",
+            placeholder="Select shelves...",
         ),
         SelectField(
             key="HARDCOVER_SYNC_CONTENT_TYPE",

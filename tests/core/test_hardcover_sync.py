@@ -144,6 +144,7 @@ def test_configured_token_falls_back_to_provider_api_key(monkeypatch, values, ex
     [
         ("3", [3]),
         (" 2 ", [2]),
+        ("1, 3", [1, 3]),
         (["1", "3"], [1, 3]),
         ((1, "x", None), [1]),
         ("garbage", [1]),

@@ -1,5 +1,9 @@
 """Tests for the Hardcover Sync settings tab registration and action buttons."""
 
+import json
+
+import pytest
+
 import shelfmark.config.hardcover_sync_settings  # noqa: F401 - registers the tab
 from shelfmark.core import settings_registry
 
@@ -31,7 +35,7 @@ def test_schedule_and_content_type_defaults():
     assert fields["HARDCOVER_SYNC_INTERVAL"].min_value == 1
     assert fields["HARDCOVER_SYNC_INTERVAL_UNIT"].default == "hours"
     assert fields["HARDCOVER_SYNC_CONTENT_TYPE"].default == "audiobook"
-    assert fields["HARDCOVER_SYNC_STATUSES"].default == "1"
+    assert fields["HARDCOVER_SYNC_STATUSES"].default == ["1"]
     assert fields["AUTO_DOWNLOAD_SOURCE_PRIORITY"].default == []
 
 
@@ -46,6 +50,79 @@ def test_shelf_options_come_from_hardcover_statuses():
     options = _field_map()["HARDCOVER_SYNC_STATUSES"].options()
 
     assert {"value": "1", "label": "Want to Read"} in options
+
+
+def _serialized_shelves():
+    field = _field_map()["HARDCOVER_SYNC_STATUSES"]
+    return settings_registry.serialize_field(field, "hardcover_sync")
+
+
+@pytest.fixture
+def config_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings_registry, "_get_config_dir", lambda: tmp_path)
+    monkeypatch.delenv("HARDCOVER_SYNC_STATUSES", raising=False)
+    path = tmp_path / "plugins" / "hardcover_sync.json"
+    path.parent.mkdir()
+    return path
+
+
+def test_shelves_is_a_multi_select_dropdown():
+    field = _serialized_shelves()
+
+    assert field["type"] == "MultiSelectField"
+    assert field["variant"] == "dropdown"
+    assert field["placeholder"] == "Select shelves..."
+
+
+@pytest.mark.parametrize(
+    ("stored", "shown"),
+    [
+        (["1", "2"], ["1", "2"]),  # hand-edited list
+        ("2", ["2"]),  # saved by the old single-choice dropdown
+    ],
+)
+def test_existing_shelf_values_load(config_file, stored, shown):
+    config_file.write_text(json.dumps({"HARDCOVER_SYNC_STATUSES": stored}))
+
+    assert _serialized_shelves()["value"] == shown
+
+
+def test_saving_shelves_stores_the_whole_list(config_file):
+    config_file.write_text(json.dumps({"HARDCOVER_SYNC_STATUSES": "1"}))
+
+    result = settings_registry.update_settings(
+        "hardcover_sync", {"HARDCOVER_SYNC_STATUSES": ["1", "2", "5"]}
+    )
+
+    assert result["success"] is True
+    assert json.loads(config_file.read_text())["HARDCOVER_SYNC_STATUSES"] == ["1", "2", "5"]
+    assert _serialized_shelves()["value"] == ["1", "2", "5"]
+
+
+def test_saving_other_settings_keeps_the_shelf_list(config_file):
+    config_file.write_text(json.dumps({"HARDCOVER_SYNC_STATUSES": ["1", "2"]}))
+
+    result = settings_registry.update_settings("hardcover_sync", {"HARDCOVER_SYNC_INTERVAL": 3})
+
+    assert result["success"] is True
+    assert json.loads(config_file.read_text())["HARDCOVER_SYNC_STATUSES"] == ["1", "2"]
+
+
+def test_saving_no_shelves_is_refused(config_file):
+    config_file.write_text(json.dumps({"HARDCOVER_SYNC_STATUSES": ["1", "2"]}))
+
+    result = settings_registry.update_settings("hardcover_sync", {"HARDCOVER_SYNC_STATUSES": []})
+
+    assert result["success"] is False
+    assert "at least one shelf" in result["message"]
+    assert json.loads(config_file.read_text())["HARDCOVER_SYNC_STATUSES"] == ["1", "2"]
+
+
+def test_shelves_from_the_environment_are_comma_separated(monkeypatch):
+    monkeypatch.setenv("HARDCOVER_SYNC_STATUSES", "1, 3")
+    field = _field_map()["HARDCOVER_SYNC_STATUSES"]
+
+    assert settings_registry.get_setting_value(field, "hardcover_sync") == ["1", "3"]
 
 
 def test_action_buttons_are_registered():
