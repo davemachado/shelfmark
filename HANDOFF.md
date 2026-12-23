@@ -15,6 +15,27 @@ here for this fork; nothing is sent upstream.
 - Published 2026-12-22: `ghcr.io/davemachado/shelfmark:latest`, the full image, amd64 only, built from
   `3204452` (digest `sha256:c0ab9866...`). The package is private. Dave's server has not been changed.
 
+## Upstream watch (since 2026-12-23)
+
+One session looks at calibrain/shelfmark every day. Security fixes are merged, checked and published the
+same day; everything else is merged with upstream's next release. How it works, for this fork and for
+Tome and Sheaf, is in one place on the build machine:
+
+- the procedure: `/home/claude/claude/upstream-watch/PROCEDURE.md`
+- the state (the last upstream commit and release looked at, what waits, what was published and when):
+  `/home/claude/claude/upstream-watch/state.json`, with one line per run in `RUNS.md` beside it
+
+For this fork: the image is published only through `upstream-watch/publish.sh shelfmark`, which checks
+that every workflow is still `workflow_dispatch` only, runs `scripts/local-checks.sh all`, builds the full
+image, starts it on a copy of a config folder the image before it wrote (with two shelves chosen under
+**Shelves to sync**) and checks that both are still chosen, tags the image it replaces as
+`ghcr.io/davemachado/shelfmark:previous`, and publishes at most once a day. To go back: pull `:previous`.
+
+First run (2026-12-23): no release after v1.8.0. Two new commits upstream (`a887e54`, `cd6d608`), neither
+a security fix; they wait for the release and would merge cleanly today. Nothing merged, nothing
+published. Upstream's open pull request 1872 (syncing several shelves) will overlap **Shelves to sync**
+when it is merged: that merge is one to stop at and ask Dave.
+
 ## Rules
 
 - **GitHub workflows run only when Dave starts them by hand** from the Actions tab. All of them are
