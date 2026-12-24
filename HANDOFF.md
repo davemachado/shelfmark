@@ -36,6 +36,12 @@ a security fix; they wait for the release and would merge cleanly today. Nothing
 published. Upstream's open pull request 1872 (syncing several shelves) will overlap **Shelves to sync**
 when it is merged: that merge is one to stop at and ask Dave.
 
+2026-12-24: upstream released v1.9.0 (`ae5f2cb`) and it is merged: three commits beyond what the fork
+held (edition titles in search, content categories for automatic downloads, the documents), no conflict,
+no workflow, Dockerfile or dependency change. Thirteen commits after the release wait for the next one;
+none is a security fix. Published as `ghcr.io/davemachado/shelfmark:latest` after the checks and the
+smoke test; the image of 2026-12-22 is `:previous`.
+
 ## Rules
 
 - **GitHub workflows run only when Dave starts them by hand** from the Actions tab. All of them are
