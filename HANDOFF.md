@@ -42,6 +42,15 @@ no workflow, Dockerfile or dependency change. Thirteen commits after the release
 none is a security fix. Published as `ghcr.io/davemachado/shelfmark:latest` after the checks and the
 smoke test; the image of 2026-12-22 is `:previous`.
 
+2026-12-25: upstream released v1.9.1 (`56a553b`) and it is merged: fourteen commits (settings saves that
+cannot lose a file, Hardcover lookups with the sync token, Python 3.14.11 and other updates). One conflict,
+in `docs/hardcover-sync.md` only: upstream's line about the token and our line about the shelves were both
+kept. Published as `sha-f64d557` after the checks and the smoke test; v1.9.0 (`sha-33a1190`) is `:previous`.
+Eight commits after the release wait for the next one. Among them is upstream's own syncing of several
+shelves (pull request 1872, `55bbdfa`, merged 2026-12-24): same setting name and same saved list as ours,
+so nothing saved is lost whichever stays. It shows pills where ours is a dropdown, and with nothing chosen
+it syncs Want to Read where ours refuses to save. Dave chooses before the next release is merged.
+
 ## Rules
 
 - **GitHub workflows run only when Dave starts them by hand** from the Actions tab. All of them are
