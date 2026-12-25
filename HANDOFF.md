@@ -34,7 +34,7 @@ image, starts it on a copy of a config folder the image before it wrote (with tw
 First run (2026-12-23): no release after v1.8.0. Two new commits upstream (`a887e54`, `cd6d608`), neither
 a security fix; they wait for the release and would merge cleanly today. Nothing merged, nothing
 published. Upstream's open pull request 1872 (syncing several shelves) will overlap **Shelves to sync**
-when it is merged: that merge is one to stop at and ask Dave.
+when it is merged: settled on 2026-12-25, see below.
 
 2026-12-24: upstream released v1.9.0 (`ae5f2cb`) and it is merged: three commits beyond what the fork
 held (edition titles in search, content categories for automatic downloads, the documents), no conflict,
@@ -49,7 +49,9 @@ kept. Published as `sha-f64d557` after the checks and the smoke test; v1.9.0 (`s
 Eight commits after the release wait for the next one. Among them is upstream's own syncing of several
 shelves (pull request 1872, `55bbdfa`, merged 2026-12-24): same setting name and same saved list as ours,
 so nothing saved is lost whichever stays. It shows pills where ours is a dropdown, and with nothing chosen
-it syncs Want to Read where ours refuses to save. Dave chooses before the next release is merged.
+it syncs Want to Read where ours refuses to save. Dave chose
+upstream's on 2026-12-25: the merge of the release that holds it drops our version (how: PROCEDURE.md of
+the upstream watch, section 3).
 
 ## Rules
 
